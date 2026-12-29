@@ -1,0 +1,6 @@
+{
+  "name": "Web2APK",
+  "description": "استوديو ومشروع أندرويد أصلي Web2APK بلغة Kotlin وJetpack Compose لتحويل روابط الويب إلى ملفات APK مستقلة على الهاتف باستخدام ARSCLib وapksig.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
