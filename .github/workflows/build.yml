@@ -12,14 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
         with:
-          bun-version: latest
+          node-version: 24
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - run: bun scripts/materialize-android-project.ts
+      - run: node --experimental-strip-types scripts/materialize-android-project.ts
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.11.1
