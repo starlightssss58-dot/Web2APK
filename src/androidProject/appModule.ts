@@ -1,4 +1,4 @@
-import { AndroidProjectFile } from './types';
+import type { AndroidProjectFile } from './types';
 
 export const APP_MODULE_FILES: AndroidProjectFile[] = [
   {

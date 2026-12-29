@@ -1,4 +1,4 @@
-import { AndroidProjectFile } from './types';
+import type { AndroidProjectFile } from './types';
 
 export const ROOT_AND_TEMPLATE_FILES: AndroidProjectFile[] = [
   {
