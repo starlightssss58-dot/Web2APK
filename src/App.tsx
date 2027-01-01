@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import {
   ALL_ANDROID_PROJECT_FILES,
+  DEFAULT_APP_ICON_PATH,
   convertImageFileToPngDataUrl,
   downloadAndroidProjectZip,
   generatePngIconDataUrl,
@@ -48,6 +49,7 @@ export default function App() {
   const [enableZoom, setEnableZoom] = useState(false);
 
   const [customIconDataUrl, setCustomIconDataUrl] = useState<string>('');
+  const [useDefaultIcon, setUseDefaultIcon] = useState<boolean>(true);
   const [presetColor, setPresetColor] = useState('#0F766E');
   const [generatedIconUrl, setGeneratedIconUrl] = useState<string>('');
 
@@ -75,9 +77,9 @@ export default function App() {
     }
   }, [apps]);
 
-  // Generate crisp default PNG preview whenever name or preset color changes
+  // Generate crisp preset PNG preview only when user selects a color preset
   useEffect(() => {
-    if (customIconDataUrl) return;
+    if (customIconDataUrl || useDefaultIcon) return;
     let active = true;
     generatePngIconDataUrl(appName || 'W', presetColor, 256)
       .then((dataUrl) => {
@@ -89,9 +91,9 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, [appName, presetColor, customIconDataUrl]);
+  }, [appName, presetColor, customIconDataUrl, useDefaultIcon]);
 
-  const activeIconUrl = customIconDataUrl || generatedIconUrl;
+  const activeIconUrl = customIconDataUrl || (useDefaultIcon ? DEFAULT_APP_ICON_PATH : generatedIconUrl);
 
   const urlError = useMemo(() => validateUrl(url, allowHttp), [url, allowHttp]);
   const appNameError = useMemo(() => validateAppName(appName), [appName]);
@@ -416,14 +418,17 @@ export default function App() {
                         >
                           اختيار صورة
                         </button>
-                        {customIconDataUrl && (
+                        {(customIconDataUrl || !useDefaultIcon) && (
                           <button
                             type="button"
-                            onClick={() => setCustomIconDataUrl('')}
+                            onClick={() => {
+                              setCustomIconDataUrl('');
+                              setUseDefaultIcon(true);
+                            }}
                             className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#64748B] hover:text-[#0F172A] cursor-pointer"
                           >
                             <RotateCcw className="h-3.5 w-3.5" />
-                            افتراضي
+                            الأيقونة الافتراضية
                           </button>
                         )}
                         <div className="flex items-center gap-1.5 mr-auto">
@@ -434,11 +439,12 @@ export default function App() {
                               aria-label={`لون أيقونة ${preset.label}`}
                               onClick={() => {
                                 setCustomIconDataUrl('');
+                                setUseDefaultIcon(false);
                                 setPresetColor(preset.color);
                               }}
                               style={{ backgroundColor: preset.color }}
                               className={`h-6 w-6 rounded-full transition-transform cursor-pointer ${
-                                !customIconDataUrl && presetColor === preset.color
+                                !customIconDataUrl && !useDefaultIcon && presetColor === preset.color
                                   ? 'ring-2 ring-offset-2 ring-[#0F172A] scale-105'
                                   : 'opacity-80 hover:opacity-100'
                               }`}

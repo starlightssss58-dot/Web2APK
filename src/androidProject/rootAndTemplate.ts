@@ -240,6 +240,8 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation("androidx.webkit:webkit:1.12.1")
+    implementation("androidx.activity:activity-ktx:1.9.3")
 }
 `,
   },
@@ -395,6 +397,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
@@ -404,6 +407,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Base64
 import android.view.View
+import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.MimeTypeMap
@@ -423,8 +427,15 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
 import java.io.File
 import java.io.FileOutputStream
 
@@ -487,9 +498,48 @@ class WebViewActivity : ComponentActivity() {
         }
     }
 
+    companion object {
+        private val DARK_BG_COLOR = Color.parseColor("#121212")
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(DARK_BG_COLOR),
+            navigationBarStyle = SystemBarStyle.dark(DARK_BG_COLOR)
+        )
         super.onCreate(savedInstanceState)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+
         setContentView(R.layout.activity_webview)
+
+        // تثبيت شريط الحالة والتنقل باللون الداكن #121212 وأيقونات فاتحة
+        @Suppress("DEPRECATION")
+        window.statusBarColor = DARK_BG_COLOR
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = DARK_BG_COLOR
+        val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+        insetsController.isAppearanceLightStatusBars = false
+        insetsController.isAppearanceLightNavigationBars = false
+
+        // تطبيق WindowInsets (systemBars و displayCutout و ime) كـ padding على android.R.id.content
+        val contentRoot = findViewById<View>(android.R.id.content)
+        contentRoot.setBackgroundColor(DARK_BG_COLOR)
+        ViewCompat.setOnApplyWindowInsetsListener(contentRoot) { view, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
+            view.setPadding(insets.left, insets.top, insets.right, insets.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+        ViewCompat.requestApplyInsets(contentRoot)
 
         config = WebConfig.load(this)
         title = config.appName
@@ -577,6 +627,12 @@ class WebViewActivity : ComponentActivity() {
         settings.setSupportZoom(config.enableZoom)
         settings.builtInZoomControls = config.enableZoom
         settings.displayZoomControls = false
+
+        // تفعيل الوضع الداكن الدائم لمحتوى WebView
+        webView.setBackgroundColor(DARK_BG_COLOR)
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, true)
+        }
 
         val cookieManager = CookieManager.getInstance()
         cookieManager.setAcceptCookie(true)
@@ -925,18 +981,19 @@ class WebViewActivity : ComponentActivity() {
     path: 'template/src/main/res/layout/activity_webview.xml',
     module: 'template',
     language: 'xml',
-    summary: 'واجهة WebView وشريط التقدم وشاشة الخطأ العربية RTL مع زر إعادة المحاولة.',
+    summary: 'واجهة WebView الداكنة وشريط التقدم وشاشة الخطأ العربية RTL مع زر إعادة المحاولة.',
     content: `<?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
+    android:background="#121212"
     android:layoutDirection="rtl">
 
     <WebView
         android:id="@+id/webView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:background="#121212" />
 
     <ProgressBar
         android:id="@+id/progressBar"
@@ -946,14 +1003,14 @@ class WebViewActivity : ComponentActivity() {
         android:layout_gravity="top"
         android:indeterminate="false"
         android:max="100"
-        android:progressTint="#0F766E"
+        android:progressTint="#14B8A6"
         android:visibility="gone" />
 
     <LinearLayout
         android:id="@+id/errorContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#F8FAFC"
+        android:background="#121212"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="32dp"
@@ -965,7 +1022,7 @@ class WebViewActivity : ComponentActivity() {
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="لا يوجد اتصال بالإنترنت"
-            android:textColor="#0F172A"
+            android:textColor="#F1F5F9"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -977,7 +1034,7 @@ class WebViewActivity : ComponentActivity() {
             android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:text="تحقق من اتصال Wi-Fi أو بيانات الهاتف ثم أعد المحاولة."
-            android:textColor="#475569"
+            android:textColor="#CBD5E1"
             android:textSize="15sp" />
 
         <Button
@@ -1040,13 +1097,15 @@ class WebViewActivity : ComponentActivity() {
     path: 'template/src/main/res/values/themes.xml',
     module: 'template',
     language: 'xml',
-    summary: 'سمة بسيطة وخفيفة لقالب WebView بدون AppCompat الثقيل.',
+    summary: 'سمة داكنة دائمة (#121212) لقالب WebView بأيقونات نظام فاتحة.',
     content: `<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Web2ApkTemplate" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#0F766E</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
-        <item name="android:windowLightNavigationBar">true</item>
+    <style name="Theme.Web2ApkTemplate" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#121212</item>
+        <item name="android:statusBarColor">#121212</item>
+        <item name="android:navigationBarColor">#121212</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 </resources>
 `,

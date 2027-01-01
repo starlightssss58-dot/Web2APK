@@ -109,9 +109,13 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
           className="relative flex h-[610px] flex-col overflow-hidden rounded-[26px] bg-[#F6F7F9]"
         >
           {/* Status bar */}
-          <div className="flex h-8 shrink-0 items-center justify-between bg-[#0F766E] px-5 text-[11px] font-medium text-white tabular-nums">
+          <div
+            className={`flex h-8 shrink-0 items-center justify-between px-5 text-[11px] font-medium text-white tabular-nums ${
+              mode === 'webview' ? 'bg-[#121212]' : 'bg-[#0F766E]'
+            }`}
+          >
             <span>09:41</span>
-            <div className="h-3.5 w-16 rounded-full bg-black/30" />
+            <div className="h-3.5 w-16 rounded-full bg-black/50" />
             <span>5G · 92%</span>
           </div>
 
@@ -228,7 +232,7 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
 
           {mode === 'webview' && (
             <>
-              <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#E2E8F0] bg-white px-3">
+              <div className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 bg-[#121212] px-3">
                 <div className="flex items-center gap-2 min-w-0">
                   {iconDataUrl && (
                     <img
@@ -238,8 +242,8 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
                     />
                   )}
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-bold text-[#0F172A]">{displayName}</div>
-                    <div dir="ltr" className="truncate text-right font-mono text-[10px] text-[#64748B]">
+                    <div className="truncate text-xs font-bold text-[#F1F5F9]">{displayName}</div>
+                    <div dir="ltr" className="truncate text-right font-mono text-[10px] text-[#94A3B8]">
                       {displayUrl}
                     </div>
                   </div>
@@ -247,19 +251,19 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
                 <button
                   type="button"
                   onClick={() => setSimulateOffline((prev) => !prev)}
-                  className="whitespace-nowrap shrink-0 rounded-md border border-[#CBD5E1] px-2 py-1 text-[10px] font-medium text-[#334155] hover:bg-[#F1F5F9] cursor-pointer"
+                  className="whitespace-nowrap shrink-0 rounded-md border border-white/15 px-2 py-1 text-[10px] font-medium text-[#E2E8F0] hover:bg-white/10 cursor-pointer"
                 >
                   {simulateOffline ? 'إعادة الاتصال' : 'محاكاة انقطاع'}
                 </button>
               </div>
 
               {simulateOffline ? (
-                <div className="flex flex-1 flex-col items-center justify-center bg-[#F8FAFC] p-6 text-center">
-                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E2E8F0] text-[#334155]">
+                <div className="flex flex-1 flex-col items-center justify-center bg-[#121212] p-6 text-center">
+                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-[#E2E8F0]">
                     <WifiOff className="h-6 w-6" />
                   </div>
-                  <h4 className="text-sm font-bold text-[#0F172A]">لا يوجد اتصال بالإنترنت</h4>
-                  <p className="mt-2 text-xs leading-relaxed text-[#475569]">
+                  <h4 className="text-sm font-bold text-[#F1F5F9]">لا يوجد اتصال بالإنترنت</h4>
+                  <p className="mt-2 text-xs leading-relaxed text-[#CBD5E1]">
                     تحقق من اتصال Wi-Fi أو بيانات الهاتف ثم أعد المحاولة.
                   </p>
                   <button
@@ -271,9 +275,9 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
                   </button>
                 </div>
               ) : (
-                <div className="flex flex-1 flex-col bg-white p-4">
-                  <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-2.5 text-[11px] text-[#64748B]">
-                    <span>WebView · JS & DOM Storage</span>
+                <div className="flex flex-1 flex-col bg-[#121212] p-4">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-2.5 text-[11px] text-[#94A3B8]">
+                    <span>Dark Theme · WindowInsets</span>
                     <div className="flex items-center gap-2">
                       <ArrowRight className="h-3.5 w-3.5" />
                       <RefreshCw className="h-3.5 w-3.5" />
@@ -287,56 +291,51 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
                           <img
                             src={iconDataUrl}
                             alt={displayName}
-                            className="h-10 w-10 rounded-xl object-cover border border-[#E2E8F0]"
+                            className="h-10 w-10 rounded-xl object-cover"
                           />
                         )}
                         <div className="min-w-0">
-                          <div className="truncate text-sm font-bold text-[#0F172A]">
+                          <div className="truncate text-sm font-bold text-[#F1F5F9]">
                             {displayName}
                           </div>
-                          <div className="truncate font-mono text-[10px] text-[#64748B]">
+                          <div className="truncate font-mono text-[10px] text-[#94A3B8]">
                             {displayPackage}
                           </div>
                         </div>
                       </div>
 
-                      <p className="text-xs leading-relaxed text-[#475569]">
-                        يعرض القالب المستقل هذا الموقع داخل WebView أصلي يقرأ الإعدادات من{' '}
-                        <code className="rounded bg-[#F1F5F9] px-1 font-mono text-[10px]">
-                          assets/config.json
-                        </code>{' '}
-                        بعد تعديل المانيفست الثنائي وتوقيع APK.
+                      <p className="text-xs leading-relaxed text-[#CBD5E1]">
+                        يعرض القالب الموقع بوضع داكن دائم (<code className="font-mono text-[10px] text-[#5EEAD4]">#121212</code>) مع
+                        تطبيق <code className="font-mono text-[10px] text-[#5EEAD4]">WindowInsets</code> لحماية المحتوى أسفل النوتش وشريط الحالة.
                       </p>
 
-                      <div className="divide-y divide-[#F1F5F9] rounded-xl border border-[#E2E8F0] text-[11px]">
+                      <div className="divide-y divide-white/10 rounded-xl border border-white/10 text-[11px]">
                         <div className="flex items-center justify-between px-3 py-2">
-                          <span className="flex items-center gap-1.5 text-[#334155]">
-                            <Upload className="h-3.5 w-3.5 text-[#0F766E]" />
+                          <span className="flex items-center gap-1.5 text-[#E2E8F0]">
+                            <Upload className="h-3.5 w-3.5 text-[#2DD4BF]" />
                             رفع الملفات
                           </span>
-                          <span className="text-[#0F766E] font-medium">مدعوم</span>
+                          <span className="text-[#2DD4BF] font-medium">مدعوم</span>
                         </div>
                         <div className="flex items-center justify-between px-3 py-2">
-                          <span className="flex items-center gap-1.5 text-[#334155]">
-                            <Download className="h-3.5 w-3.5 text-[#0F766E]" />
+                          <span className="flex items-center gap-1.5 text-[#E2E8F0]">
+                            <Download className="h-3.5 w-3.5 text-[#2DD4BF]" />
                             التنزيلات (HTTP / Blob)
                           </span>
-                          <span className="text-[#0F766E] font-medium">مدعوم</span>
+                          <span className="text-[#2DD4BF] font-medium">مدعوم</span>
                         </div>
                         <div className="flex items-center justify-between px-3 py-2">
-                          <span className="flex items-center gap-1.5 text-[#334155]">
-                            <ExternalLink className="h-3.5 w-3.5 text-[#0F766E]" />
-                            دعم HTTP المحلي
+                          <span className="flex items-center gap-1.5 text-[#E2E8F0]">
+                            <ExternalLink className="h-3.5 w-3.5 text-[#2DD4BF]" />
+                            التعتيم الخوارزمي للويب
                           </span>
-                          <span className="font-medium text-[#0F172A]">
-                            {allowHttp ? 'مفعّل' : 'HTTPS فقط'}
-                          </span>
+                          <span className="font-medium text-[#2DD4BF]">مفعّل</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-4 rounded-xl bg-[#F8FAFC] p-3 text-[10px] font-mono text-[#334155]" dir="ltr">
-                      <div className="font-sans text-[10px] font-semibold text-[#64748B] text-right mb-1">
+                    <div className="mt-4 rounded-xl bg-white/5 p-3 text-[10px] font-mono text-[#E2E8F0]" dir="ltr">
+                      <div className="font-sans text-[10px] font-semibold text-[#94A3B8] text-right mb-1">
                         FileProvider Authority بعد التعديل
                       </div>
                       <div className="truncate">{displayPackage}.fileprovider</div>

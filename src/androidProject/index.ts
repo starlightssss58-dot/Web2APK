@@ -133,6 +133,16 @@ function dataUrlToBytes(dataUrl: string): Uint8Array {
   return bytes;
 }
 
+export const DEFAULT_APP_ICON_PATH = '/assets/web2apk_icon.png';
+
+async function fetchIconBytes(url: string): Promise<Uint8Array> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error('تعذّر تحميل أيقونة التطبيق الافتراضية.');
+  }
+  return new Uint8Array(await response.arrayBuffer());
+}
+
 export async function downloadAndroidProjectZip(options?: {
   templateConfig?: {
     url: string;
@@ -156,11 +166,15 @@ export async function downloadAndroidProjectZip(options?: {
     }
   }
 
-  // Real binary PNG icons (never missing or XML adaptive icons!)
-  const builderIconBytes = await generatePngIconBytes('W', '#0F766E', 512);
-  const templateIconBytes = options?.templateIconDataUrl
+  // Real binary borderless 512x512 PNG icon matching the attached artwork
+  const builderIconBytes = await fetchIconBytes(DEFAULT_APP_ICON_PATH).catch(() =>
+    generatePngIconBytes('W', '#0F766E', 512)
+  );
+  const templateIconBytes = options?.templateIconDataUrl?.startsWith('data:')
     ? dataUrlToBytes(options.templateIconDataUrl)
-    : await generatePngIconBytes('W', '#1E293B', 512);
+    : options?.templateIconDataUrl
+      ? await fetchIconBytes(options.templateIconDataUrl).catch(() => builderIconBytes)
+      : builderIconBytes;
 
   root.file('app/src/main/res/drawable-nodpi/ic_launcher.png', builderIconBytes);
   root.file('template/src/main/res/drawable-nodpi/ic_launcher.png', templateIconBytes);
