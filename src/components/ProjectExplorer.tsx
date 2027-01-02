@@ -98,7 +98,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
           type="button"
           onClick={onDownloadZip}
           disabled={isExporting}
-          className="inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#115E59] disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-[#52194C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3D1740] disabled:opacity-60 cursor-pointer"
         >
           <Download className="h-4 w-4" />
           {isExporting ? 'جارٍ تجهيز ZIP...' : 'تحميل كل الملفات (ZIP)'}
@@ -117,7 +117,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="ابحث في المسار أو الكود..."
-                className="w-full rounded-lg border border-[#CBD5E1] bg-white py-2 pr-9 pl-3 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#0F766E] focus:outline-none"
+                className="w-full rounded-lg border border-[#CBD5E1] bg-white py-2 pr-9 pl-3 text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#52194C] focus:outline-none"
               />
             </div>
 
@@ -175,13 +175,13 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
                             onClick={() => setSelectedPath(file.path)}
                             className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-right transition-colors cursor-pointer ${
                               isActive
-                                ? 'bg-[#0F766E]/10 text-[#0F766E]'
+                                ? 'bg-[#52194C]/10 text-[#52194C]'
                                 : 'text-[#334155] hover:bg-[#F1F5F9]'
                             }`}
                           >
                             <FileCode2
                               className={`h-3.5 w-3.5 shrink-0 ${
-                                isActive ? 'text-[#0F766E]' : 'text-[#94A3B8]'
+                                isActive ? 'text-[#52194C]' : 'text-[#94A3B8]'
                               }`}
                             />
                             <div className="min-w-0 flex-1">
@@ -224,7 +224,7 @@ export const ProjectExplorer: React.FC<ProjectExplorerProps> = ({
               >
                 {copied ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-[#0F766E]" />
+                    <Check className="h-3.5 w-3.5 text-[#52194C]" />
                     تم النسخ
                   </>
                 ) : (

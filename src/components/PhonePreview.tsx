@@ -112,7 +112,7 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
           {/* Status bar */}
           <div
             className={`flex h-8 shrink-0 items-center justify-between px-5 text-[11px] font-medium text-white tabular-nums ${
-              mode === 'webview' ? (simulateSplash ? 'bg-black' : 'bg-[#121212]') : 'bg-[#0F766E]'
+              mode === 'webview' ? (simulateSplash ? 'bg-black' : 'bg-[#121212]') : 'bg-[#52194C]'
             }`}
           >
             <span>09:41</span>
@@ -207,14 +207,14 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
                 <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 text-[11px] text-[#334155] space-y-2">
                   <div className="flex items-center justify-between">
                     <span>دعم روابط http المحلية</span>
-                    <span className="font-medium text-[#0F766E]">
+                    <span className="font-medium text-[#52194C]">
                       {allowHttp ? 'مفعّل' : 'معطّل'}
                     </span>
                   </div>
                   <div className="h-px bg-[#F1F5F9]" />
                   <div className="flex items-center justify-between">
                     <span>التكبير باللمس</span>
-                    <span className="font-medium text-[#0F766E]">
+                    <span className="font-medium text-[#52194C]">
                       {enableZoom ? 'مفعّل' : 'معطّل'}
                     </span>
                   </div>
@@ -223,7 +223,7 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
                 <button
                   type="button"
                   onClick={() => onModeChange('webview')}
-                  className="w-full rounded-xl bg-[#0F766E] py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#115E59] cursor-pointer"
+                  className="w-full rounded-xl bg-[#52194C] py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#3D1740] cursor-pointer"
                 >
                   إنشاء وتوقيع ملف APK
                 </button>
@@ -274,10 +274,11 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
               </div>
 
               {simulateSplash ? (
-                <div className="flex flex-1 flex-col items-center justify-end bg-black px-6 pb-10 text-center">
-                  <span className="truncate text-base font-bold text-[#F1F5F9]">
+                <div className="flex flex-1 flex-col items-center justify-end bg-black px-6 pb-4 text-center">
+                  <span className="mb-7 truncate font-sans text-[19px] font-normal tracking-[0.01em] text-[#F5F5F5]">
                     {displayName}
                   </span>
+                  <div className="h-1 w-24 rounded-full bg-white/30" />
                 </div>
               ) : simulateOffline ? (
                 <div className="flex flex-1 flex-col items-center justify-center bg-[#121212] p-6 text-center">
@@ -291,7 +292,7 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
                   <button
                     type="button"
                     onClick={() => setSimulateOffline(false)}
-                    className="mt-5 rounded-lg bg-[#0F766E] px-5 py-2 text-xs font-semibold text-white hover:bg-[#115E59] cursor-pointer"
+                    className="mt-5 rounded-lg bg-[#52194C] px-5 py-2 text-xs font-semibold text-white hover:bg-[#3D1740] cursor-pointer"
                   >
                     إعادة المحاولة
                   </button>
@@ -327,31 +328,31 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
                       </div>
 
                       <p className="text-xs leading-relaxed text-[#CBD5E1]">
-                        يعرض القالب الموقع بوضع داكن دائم (<code className="font-mono text-[10px] text-[#5EEAD4]">#121212</code>) مع
-                        تطبيق <code className="font-mono text-[10px] text-[#5EEAD4]">WindowInsets</code> لحماية المحتوى أسفل النوتش وشريط الحالة.
+                        يعرض القالب الموقع بوضع داكن دائم (<code className="font-mono text-[10px] text-[#D9A7D2]">#121212</code>) مع
+                        تطبيق <code className="font-mono text-[10px] text-[#D9A7D2]">WindowInsets</code> لحماية المحتوى أسفل النوتش وشريط الحالة.
                       </p>
 
                       <div className="divide-y divide-white/10 rounded-xl border border-white/10 text-[11px]">
                         <div className="flex items-center justify-between px-3 py-2">
                           <span className="flex items-center gap-1.5 text-[#E2E8F0]">
-                            <Upload className="h-3.5 w-3.5 text-[#2DD4BF]" />
+                            <Upload className="h-3.5 w-3.5 text-[#C084B8]" />
                             رفع الملفات
                           </span>
-                          <span className="text-[#2DD4BF] font-medium">مدعوم</span>
+                          <span className="text-[#C084B8] font-medium">مدعوم</span>
                         </div>
                         <div className="flex items-center justify-between px-3 py-2">
                           <span className="flex items-center gap-1.5 text-[#E2E8F0]">
-                            <Download className="h-3.5 w-3.5 text-[#2DD4BF]" />
+                            <Download className="h-3.5 w-3.5 text-[#C084B8]" />
                             التنزيلات (HTTP / Blob)
                           </span>
-                          <span className="text-[#2DD4BF] font-medium">مدعوم</span>
+                          <span className="text-[#C084B8] font-medium">مدعوم</span>
                         </div>
                         <div className="flex items-center justify-between px-3 py-2">
                           <span className="flex items-center gap-1.5 text-[#E2E8F0]">
-                            <ExternalLink className="h-3.5 w-3.5 text-[#2DD4BF]" />
+                            <ExternalLink className="h-3.5 w-3.5 text-[#C084B8]" />
                             التعتيم الخوارزمي للويب
                           </span>
-                          <span className="font-medium text-[#2DD4BF]">مفعّل</span>
+                          <span className="font-medium text-[#C084B8]">مفعّل</span>
                         </div>
                       </div>
                     </div>
@@ -416,7 +417,7 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
                         <button
                           type="button"
                           onClick={() => onInspectConfig(entry)}
-                          className="flex-1 rounded-md bg-[#0F766E] py-1.5 text-[10px] font-semibold text-white hover:bg-[#115E59] cursor-pointer"
+                          className="flex-1 rounded-md bg-[#52194C] py-1.5 text-[10px] font-semibold text-white hover:bg-[#3D1740] cursor-pointer"
                         >
                           معاينة التعديل
                         </button>
@@ -450,7 +451,7 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
               type="button"
               onClick={() => onModeChange('compose')}
               className={`px-3 py-1.5 rounded-md cursor-pointer ${
-                mode === 'compose' ? 'text-[#0F766E] font-bold' : 'text-[#64748B]'
+                mode === 'compose' ? 'text-[#52194C] font-bold' : 'text-[#64748B]'
               }`}
             >
               إنشاء تطبيق
@@ -459,7 +460,7 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
               type="button"
               onClick={() => onModeChange('manager')}
               className={`px-3 py-1.5 rounded-md cursor-pointer ${
-                mode === 'manager' ? 'text-[#0F766E] font-bold' : 'text-[#64748B]'
+                mode === 'manager' ? 'text-[#52194C] font-bold' : 'text-[#64748B]'
               }`}
             >
               المدير ({apps.length})

@@ -13,7 +13,7 @@ export const ALL_ANDROID_PROJECT_FILES: AndroidProjectFile[] = [
  */
 export async function generatePngIconBytes(
   label: string,
-  bgColor = '#0F766E',
+  bgColor = '#52194C',
   size = 512
 ): Promise<Uint8Array> {
   const canvas = document.createElement('canvas');
@@ -81,7 +81,7 @@ export async function generatePngIconBytes(
  */
 export async function generatePngIconDataUrl(
   label: string,
-  bgColor = '#0F766E',
+  bgColor = '#52194C',
   size = 256
 ): Promise<string> {
   const bytes = await generatePngIconBytes(label, bgColor, size);
@@ -168,16 +168,16 @@ export async function downloadAndroidProjectZip(options?: {
 
   // Exact attached 512x512 PNG icon for Web2APK itself (:app)
   const builderIconBytes = await fetchIconBytes(DEFAULT_APP_ICON_PATH).catch(() =>
-    generatePngIconBytes('W', '#0F766E', 512)
+    generatePngIconBytes('W', '#52194C', 512)
   );
   // Keep generated apps' template default icon separate from Web2APK's own icon
   const templateIconBytes = options?.templateIconDataUrl?.startsWith('data:')
     ? dataUrlToBytes(options.templateIconDataUrl)
     : options?.templateIconDataUrl && options.templateIconDataUrl !== DEFAULT_APP_ICON_PATH
       ? await fetchIconBytes(options.templateIconDataUrl).catch(() =>
-          generatePngIconBytes('W', '#0F766E', 512)
+          generatePngIconBytes('W', '#52194C', 512)
         )
-      : await generatePngIconBytes('W', '#0F766E', 512);
+      : await generatePngIconBytes('W', '#52194C', 512);
 
   root.file('app/src/main/res/drawable-nodpi/ic_launcher.png', builderIconBytes);
   root.file('template/src/main/res/drawable-nodpi/ic_launcher.png', templateIconBytes);

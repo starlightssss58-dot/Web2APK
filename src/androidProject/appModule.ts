@@ -238,13 +238,50 @@ dependencies {
     path: 'app/src/main/res/values/themes.xml',
     module: 'app',
     language: 'xml',
-    summary: 'سمة Material 3 الأساسية لتطبيق Web2APK.',
+    summary: 'سمة Material 3 لتطبيق Web2APK مع خلفية استقبال سوداء (#000000).',
     content: `<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Web2APK" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#0F766E</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
+`,
+  },
+  {
+    path: 'app/src/main/res/drawable/ic_splash_empty.xml',
+    module: 'app',
+    language: 'xml',
+    summary: 'رسم شفاف لمنع ظهور أيقونة Web2APK في وسط شاشة الاستقبال على أندرويد 12 فأحدث.',
+    content: `<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <size
+        android:width="1dp"
+        android:height="1dp" />
+    <solid android:color="@android:color/transparent" />
+</shape>
+`,
+  },
+  {
+    path: 'app/src/main/res/values-v31/themes.xml',
+    module: 'app',
+    language: 'xml',
+    summary: 'شاشة استقبال سوداء بدون أيقونة لتطبيق Web2APK على أندرويد 12 فأحدث (API 31+).',
+    content: `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Web2APK" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowSplashScreenBackground">#000000</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_empty</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#000000</item>
     </style>
 </resources>
 `,
@@ -253,27 +290,91 @@ dependencies {
     path: 'app/src/main/java/com/web2apk/builder/MainActivity.kt',
     module: 'app',
     language: 'kotlin',
-    summary: 'نقطة الدخول الرئيسية مع فرض اتجاه RTL وتشغيل واجهة Compose Material 3.',
+    summary: 'نقطة الدخول الرئيسية مع شاشة استقبال سوداء بدون أيقونة وعنوان Web2APK في الأسفل ثم واجهة Compose RTL.',
     content: `package com.web2apk.builder
 
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.web2apk.builder.ui.Web2ApkApp
 import com.web2apk.builder.ui.theme.Web2ApkTheme
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(AndroidColor.BLACK),
+            navigationBarStyle = SystemBarStyle.dark(AndroidColor.BLACK)
+        )
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
+            var showSplash by rememberSaveable { mutableStateOf(true) }
+
+            LaunchedEffect(showSplash) {
+                if (showSplash) {
+                    delay(950L)
+                    showSplash = false
+                } else {
+                    enableEdgeToEdge()
+                }
+            }
+
             Web2ApkTheme {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    Web2ApkApp()
+                Box(modifier = Modifier.fillMaxSize()) {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Web2ApkApp()
+                    }
+
+                    AnimatedVisibility(
+                        visible = showSplash,
+                        exit = fadeOut(animationSpec = tween(durationMillis = 220))
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black)
+                                .navigationBarsPadding()
+                                .padding(horizontal = 24.dp, vertical = 44.dp),
+                            contentAlignment = Alignment.BottomCenter
+                        ) {
+                            Text(
+                                text = "Web2APK",
+                                color = Color(0xFFF5F5F5),
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.Normal,
+                                fontFamily = FontFamily.SansSerif,
+                                letterSpacing = 0.2.sp,
+                                maxLines = 1
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -296,10 +397,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF0F766E),
+    primary = Color(0xFF52194C),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFCCFBF1),
-    onPrimaryContainer = Color(0xFF115E59),
+    primaryContainer = Color(0xFFF3E6F1),
+    onPrimaryContainer = Color(0xFF3D1740),
     secondary = Color(0xFF334155),
     onSecondary = Color(0xFFFFFFFF),
     secondaryContainer = Color(0xFFE2E8F0),
@@ -318,10 +419,10 @@ private val LightColors = lightColorScheme(
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF2DD4BF),
-    onPrimary = Color(0xFF042F2E),
-    primaryContainer = Color(0xFF115E59),
-    onPrimaryContainer = Color(0xFFCCFBF1),
+    primary = Color(0xFFC084B8),
+    onPrimary = Color(0xFF29102D),
+    primaryContainer = Color(0xFF3D1740),
+    onPrimaryContainer = Color(0xFFF3E6F1),
     secondary = Color(0xFF94A3B8),
     onSecondary = Color(0xFF0F172A),
     background = Color(0xFF0B1120),
@@ -796,7 +897,7 @@ object IconProcessor {
         val canvas = Canvas(bitmap)
 
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#0F766E")
+            color = Color.parseColor("#52194C")
         }
         val corner = TARGET_SIZE * 0.22f
         canvas.drawRoundRect(

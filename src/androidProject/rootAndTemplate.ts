@@ -507,9 +507,10 @@ class WebViewActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val initialBarColor = if (savedInstanceState == null) Color.BLACK else DARK_BG_COLOR
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(DARK_BG_COLOR),
-            navigationBarStyle = SystemBarStyle.dark(DARK_BG_COLOR)
+            statusBarStyle = SystemBarStyle.dark(initialBarColor),
+            navigationBarStyle = SystemBarStyle.dark(initialBarColor)
         )
         super.onCreate(savedInstanceState)
 
@@ -522,18 +523,18 @@ class WebViewActivity : ComponentActivity() {
 
         setContentView(R.layout.activity_webview)
 
-        // تثبيت شريط الحالة والتنقل باللون الداكن #121212 وأيقونات فاتحة
+        // تثبيت شريط الحالة والتنقل بلون أسود خلال الاستقبال ثم الداكن #121212 مع أيقونات فاتحة
         @Suppress("DEPRECATION")
-        window.statusBarColor = DARK_BG_COLOR
+        window.statusBarColor = initialBarColor
         @Suppress("DEPRECATION")
-        window.navigationBarColor = DARK_BG_COLOR
+        window.navigationBarColor = initialBarColor
         val insetsController = WindowCompat.getInsetsController(window, window.decorView)
         insetsController.isAppearanceLightStatusBars = false
         insetsController.isAppearanceLightNavigationBars = false
 
         // تطبيق WindowInsets (systemBars و displayCutout و ime) كـ padding على android.R.id.content
         val contentRoot = findViewById<View>(android.R.id.content)
-        contentRoot.setBackgroundColor(DARK_BG_COLOR)
+        contentRoot.setBackgroundColor(initialBarColor)
         ViewCompat.setOnApplyWindowInsetsListener(contentRoot) { view, windowInsets ->
             val insets = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
@@ -955,6 +956,11 @@ class WebViewActivity : ComponentActivity() {
         if (splashDismissed || !::splashContainer.isInitialized) return
         splashDismissed = true
         splashContainer.removeCallbacks(splashTimeoutRunnable)
+        @Suppress("DEPRECATION")
+        window.statusBarColor = DARK_BG_COLOR
+        @Suppress("DEPRECATION")
+        window.navigationBarColor = DARK_BG_COLOR
+        findViewById<View>(android.R.id.content).setBackgroundColor(DARK_BG_COLOR)
         splashContainer.animate()
             .alpha(0f)
             .setDuration(220L)
@@ -1038,7 +1044,7 @@ class WebViewActivity : ComponentActivity() {
         android:layout_gravity="top"
         android:indeterminate="false"
         android:max="100"
-        android:progressTint="#14B8A6"
+        android:progressTint="#C084B8"
         android:visibility="gone" />
 
     <LinearLayout
@@ -1077,7 +1083,7 @@ class WebViewActivity : ComponentActivity() {
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:backgroundTint="#0F766E"
+            android:backgroundTint="#52194C"
             android:minWidth="160dp"
             android:paddingHorizontal="24dp"
             android:paddingVertical="12dp"
@@ -1100,13 +1106,15 @@ class WebViewActivity : ComponentActivity() {
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|center_horizontal"
             android:layout_marginHorizontal="24dp"
-            android:layout_marginBottom="40dp"
+            android:layout_marginBottom="44dp"
             android:ellipsize="end"
+            android:fontFamily="sans-serif"
             android:gravity="center"
+            android:letterSpacing="0.01"
             android:maxLines="1"
-            android:textColor="#F1F5F9"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:textColor="#F5F5F5"
+            android:textSize="22sp"
+            android:textStyle="normal" />
     </FrameLayout>
 
 </FrameLayout>
@@ -1160,8 +1168,8 @@ class WebViewActivity : ComponentActivity() {
 <resources>
     <style name="Theme.Web2ApkTemplate" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">#000000</item>
-        <item name="android:statusBarColor">#121212</item>
-        <item name="android:navigationBarColor">#121212</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
@@ -1192,8 +1200,8 @@ class WebViewActivity : ComponentActivity() {
 <resources>
     <style name="Theme.Web2ApkTemplate" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">#000000</item>
-        <item name="android:statusBarColor">#121212</item>
-        <item name="android:navigationBarColor">#121212</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowSplashScreenBackground">#000000</item>

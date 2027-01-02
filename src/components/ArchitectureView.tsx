@@ -66,7 +66,7 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({
           type="button"
           onClick={onDownloadZip}
           disabled={isExporting}
-          className="inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#115E59] disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-[#52194C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3D1740] disabled:opacity-60 cursor-pointer"
         >
           <Download className="h-4 w-4" />
           {isExporting ? 'جارٍ تجهيز ZIP...' : 'تحميل المشروع (ZIP)'}
@@ -80,7 +80,7 @@ export const ArchitectureView: React.FC<ArchitectureViewProps> = ({
             key={step.number}
             className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-2.5"
           >
-            <div className="font-mono text-xs font-semibold text-[#0F766E] tabular-nums">
+            <div className="font-mono text-xs font-semibold text-[#52194C] tabular-nums">
               {step.number}
             </div>
             <h3 className="text-sm font-bold text-[#0F172A]">{step.title}</h3>

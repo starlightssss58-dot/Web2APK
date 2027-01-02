@@ -32,7 +32,7 @@ type WorkspaceTab = 'builder' | 'files' | 'architecture';
 const STORAGE_KEY = 'web2apk_preview_apps_v1';
 
 const ICON_PRESETS = [
-  { color: '#0F766E', label: 'أخضر' },
+  { color: '#52194C', label: 'بنفسجي' },
   { color: '#1E293B', label: 'داكن' },
   { color: '#1D4ED8', label: 'أزرق' },
   { color: '#B45309', label: 'كهرماني' },
@@ -50,7 +50,7 @@ export default function App() {
 
   const [customIconDataUrl, setCustomIconDataUrl] = useState<string>('');
   const [useDefaultIcon, setUseDefaultIcon] = useState<boolean>(false);
-  const [presetColor, setPresetColor] = useState('#0F766E');
+  const [presetColor, setPresetColor] = useState('#52194C');
   const [generatedIconUrl, setGeneratedIconUrl] = useState<string>('');
 
   const [apps, setApps] = useState<GeneratedAppEntry[]>(() => {
@@ -267,7 +267,7 @@ export default function App() {
               onClick={() => setActiveTab('builder')}
               className={`whitespace-nowrap shrink-0 py-1 transition-colors cursor-pointer ${
                 activeTab === 'builder'
-                  ? 'border-b-2 border-[#0F766E] text-[#0F172A]'
+                  ? 'border-b-2 border-[#52194C] text-[#0F172A]'
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
@@ -278,7 +278,7 @@ export default function App() {
               onClick={() => setActiveTab('files')}
               className={`whitespace-nowrap shrink-0 py-1 transition-colors cursor-pointer ${
                 activeTab === 'files'
-                  ? 'border-b-2 border-[#0F766E] text-[#0F172A]'
+                  ? 'border-b-2 border-[#52194C] text-[#0F172A]'
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
@@ -289,7 +289,7 @@ export default function App() {
               onClick={() => setActiveTab('architecture')}
               className={`whitespace-nowrap shrink-0 py-1 transition-colors cursor-pointer ${
                 activeTab === 'architecture'
-                  ? 'border-b-2 border-[#0F766E] text-[#0F172A]'
+                  ? 'border-b-2 border-[#52194C] text-[#0F172A]'
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
@@ -302,7 +302,7 @@ export default function App() {
             type="button"
             onClick={handleDownloadZip}
             disabled={isExporting}
-            className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#115E59] disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-[#52194C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#3D1740] disabled:opacity-60 cursor-pointer"
           >
             <Download className="h-4 w-4" />
             <span className="hidden sm:inline">
@@ -320,7 +320,7 @@ export default function App() {
             className={`mb-6 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
               banner.type === 'error'
                 ? 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]'
-                : 'border-[#99F6E4] bg-[#F0FDFA] text-[#115E59]'
+                : 'border-[#E4C3DF] bg-[#FAF2F9] text-[#3D1740]'
             }`}
           >
             <div className="flex items-center gap-2.5">
@@ -471,7 +471,7 @@ export default function App() {
                         className={`w-full rounded-lg border px-3 py-2.5 text-left font-mono text-sm focus:outline-none ${
                           urlError
                             ? 'border-[#DC2626] bg-[#FEF2F2] text-[#991B1B]'
-                            : 'border-[#CBD5E1] bg-white text-[#0F172A] focus:border-[#0F766E]'
+                            : 'border-[#CBD5E1] bg-white text-[#0F172A] focus:border-[#52194C]'
                         }`}
                       />
                       {urlError && (
@@ -492,7 +492,7 @@ export default function App() {
                         className={`w-full rounded-lg border px-3 py-2.5 text-sm focus:outline-none ${
                           appNameError
                             ? 'border-[#DC2626] bg-[#FEF2F2] text-[#991B1B]'
-                            : 'border-[#CBD5E1] bg-white text-[#0F172A] focus:border-[#0F766E]'
+                            : 'border-[#CBD5E1] bg-white text-[#0F172A] focus:border-[#52194C]'
                         }`}
                       />
                       {appNameError && (
@@ -514,7 +514,7 @@ export default function App() {
                         className={`w-full rounded-lg border px-3 py-2.5 text-left font-mono text-sm focus:outline-none ${
                           packageError
                             ? 'border-[#DC2626] bg-[#FEF2F2] text-[#991B1B]'
-                            : 'border-[#CBD5E1] bg-white text-[#0F172A] focus:border-[#0F766E]'
+                            : 'border-[#CBD5E1] bg-white text-[#0F172A] focus:border-[#52194C]'
                         }`}
                       />
                       {packageError ? (
@@ -542,7 +542,7 @@ export default function App() {
                         type="checkbox"
                         checked={allowHttp}
                         onChange={(e) => setAllowHttp(e.target.checked)}
-                        className="h-4 w-4 accent-[#0F766E]"
+                        className="h-4 w-4 accent-[#52194C]"
                       />
                     </label>
                     <label className="flex items-center justify-between gap-4 px-4 py-3 cursor-pointer">
@@ -558,7 +558,7 @@ export default function App() {
                         type="checkbox"
                         checked={enableZoom}
                         onChange={(e) => setEnableZoom(e.target.checked)}
-                        className="h-4 w-4 accent-[#0F766E]"
+                        className="h-4 w-4 accent-[#52194C]"
                       />
                     </label>
                   </div>
@@ -567,7 +567,7 @@ export default function App() {
                   <div className="flex flex-wrap items-center gap-3 pt-1">
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#0F766E] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#115E59] cursor-pointer"
+                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#52194C] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#3D1740] cursor-pointer"
                     >
                       <Plus className="h-4 w-4" />
                       إضافة لمعاينة المدير
@@ -614,7 +614,7 @@ export default function App() {
                             </td>
                             <td
                               dir="ltr"
-                              className="px-4 py-2.5 text-right font-mono text-[11px] font-medium text-[#0F766E] max-w-[220px] truncate"
+                              className="px-4 py-2.5 text-right font-mono text-[11px] font-medium text-[#52194C] max-w-[220px] truncate"
                               title={row.after}
                             >
                               {row.after}

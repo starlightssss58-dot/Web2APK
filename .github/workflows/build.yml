@@ -70,7 +70,7 @@ jobs:
           header.writeUInt32BE(size, 4);
           header[8] = 8;
           header[9] = 2;
-          const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(size * 3, Buffer.from([15, 118, 110]))]);
+          const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(size * 3, Buffer.from([82, 25, 76]))]);
           const png = Buffer.concat([
             Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
             chunk('IHDR', header),
