@@ -447,12 +447,16 @@ class WebViewActivity : ComponentActivity() {
     private lateinit var errorTitle: TextView
     private lateinit var errorMessage: TextView
     private lateinit var retryButton: Button
+    private lateinit var splashContainer: View
+    private lateinit var splashAppName: TextView
     private lateinit var config: WebConfig
 
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingDownload: PendingDownload? = null
     private var lastFailedUrl: String? = null
     private var mainFrameFailed = false
+    private var splashDismissed = false
+    private val splashTimeoutRunnable = Runnable { dismissSplash() }
 
     private data class PendingDownload(
         val url: String,
@@ -550,6 +554,19 @@ class WebViewActivity : ComponentActivity() {
         errorTitle = findViewById(R.id.errorTitle)
         errorMessage = findViewById(R.id.errorMessage)
         retryButton = findViewById(R.id.retryButton)
+        splashContainer = findViewById(R.id.splashContainer)
+        splashAppName = findViewById(R.id.splashAppName)
+
+        // عرض اسم التطبيق فقط في أسفل شاشة استقبال سوداء بدون أيقونة
+        splashAppName.text = config.appName
+        if (savedInstanceState != null) {
+            splashDismissed = true
+            splashContainer.visibility = View.GONE
+        } else {
+            splashContainer.visibility = View.VISIBLE
+            splashContainer.alpha = 1f
+            splashContainer.postDelayed(splashTimeoutRunnable, 3500L)
+        }
 
         retryButton.setOnClickListener {
             val target = lastFailedUrl?.takeIf { it.isNotBlank() } ?: config.url
@@ -713,6 +730,7 @@ class WebViewActivity : ComponentActivity() {
                 if (!mainFrameFailed) {
                     hideError()
                 }
+                dismissSplash()
             }
 
             override fun onReceivedError(
@@ -933,12 +951,26 @@ class WebViewActivity : ComponentActivity() {
         }
     }
 
+    private fun dismissSplash() {
+        if (splashDismissed || !::splashContainer.isInitialized) return
+        splashDismissed = true
+        splashContainer.removeCallbacks(splashTimeoutRunnable)
+        splashContainer.animate()
+            .alpha(0f)
+            .setDuration(220L)
+            .withEndAction {
+                splashContainer.visibility = View.GONE
+            }
+            .start()
+    }
+
     private fun showError(title: String, message: String) {
         errorTitle.text = title
         errorMessage.text = message
         errorContainer.visibility = View.VISIBLE
         webView.visibility = View.GONE
         progressBar.visibility = View.GONE
+        dismissSplash()
     }
 
     private fun hideError() {
@@ -969,6 +1001,9 @@ class WebViewActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        if (::splashContainer.isInitialized) {
+            splashContainer.removeCallbacks(splashTimeoutRunnable)
+        }
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
         webView.destroy()
@@ -1051,6 +1086,29 @@ class WebViewActivity : ComponentActivity() {
             android:textSize="15sp" />
     </LinearLayout>
 
+    <FrameLayout
+        android:id="@+id/splashContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:clickable="true"
+        android:focusable="true">
+
+        <TextView
+            android:id="@+id/splashAppName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginBottom="40dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="#F1F5F9"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+
 </FrameLayout>
 `,
   },
@@ -1097,15 +1155,50 @@ class WebViewActivity : ComponentActivity() {
     path: 'template/src/main/res/values/themes.xml',
     module: 'template',
     language: 'xml',
-    summary: 'سمة داكنة دائمة (#121212) لقالب WebView بأيقونات نظام فاتحة.',
+    summary: 'سمة داكنة دائمة (#121212) مع خلفية استقبال سوداء (#000000) بدون شاشة بيضاء.',
     content: `<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Web2ApkTemplate" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#121212</item>
+        <item name="android:windowBackground">#000000</item>
         <item name="android:statusBarColor">#121212</item>
         <item name="android:navigationBarColor">#121212</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
+`,
+  },
+  {
+    path: 'template/src/main/res/drawable/ic_splash_empty.xml',
+    module: 'template',
+    language: 'xml',
+    summary: 'رسم شفاف لمنع ظهور أيقونة التطبيق في وسط شاشة الاستقبال على أندرويد 12 فأحدث.',
+    content: `<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <size
+        android:width="1dp"
+        android:height="1dp" />
+    <solid android:color="@android:color/transparent" />
+</shape>
+`,
+  },
+  {
+    path: 'template/src/main/res/values-v31/themes.xml',
+    module: 'template',
+    language: 'xml',
+    summary: 'إعداد شاشة استقبال سوداء (#000000) بدون أيقونة على أندرويد 12 فأحدث (API 31+).',
+    content: `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Web2ApkTemplate" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#121212</item>
+        <item name="android:navigationBarColor">#121212</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowSplashScreenBackground">#000000</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_empty</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#000000</item>
     </style>
 </resources>
 `,

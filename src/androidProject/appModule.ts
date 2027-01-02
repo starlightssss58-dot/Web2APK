@@ -12,6 +12,15 @@ export const APP_MODULE_FILES: AndroidProjectFile[] = [
     alias(libs.plugins.kotlin.compose)
 }
 
+val stableKeystorePath = System.getenv("KEYSTORE_PATH")
+val stableKeystorePassword = System.getenv("KEYSTORE_PASSWORD")
+val stableKeyAlias = System.getenv("KEY_ALIAS")
+val stableKeyPassword = System.getenv("KEY_PASSWORD")
+val hasStableSigning = !stableKeystorePath.isNullOrBlank() &&
+    !stableKeystorePassword.isNullOrBlank() &&
+    !stableKeyAlias.isNullOrBlank() &&
+    !stableKeyPassword.isNullOrBlank()
+
 android {
     namespace = "com.web2apk.builder"
     compileSdk = 35
@@ -20,17 +29,39 @@ android {
         applicationId = "com.web2apk.builder"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
+        versionCode = System.getenv("APP_VERSION_CODE")?.toIntOrNull() ?: 1
         versionName = "1.0.0"
+    }
+
+    signingConfigs {
+        if (hasStableSigning) {
+            create("stable") {
+                storeFile = file(stableKeystorePath!!)
+                storePassword = stableKeystorePassword
+                keyAlias = stableKeyAlias
+                keyPassword = stableKeyPassword
+                enableV1Signing = true
+                enableV2Signing = true
+            }
+        }
     }
 
     buildTypes {
         debug {
             isMinifyEnabled = false
+            signingConfig = if (hasStableSigning) {
+                signingConfigs.getByName("stable")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasStableSigning) {
+                signingConfigs.getByName("stable")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

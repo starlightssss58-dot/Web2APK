@@ -77,7 +77,8 @@ jobs:
             chunk('IDAT', zlib.deflateSync(Buffer.concat(Array(size).fill(row)))),
             chunk('IEND', Buffer.alloc(0)),
           ]);
-          for (const m of ['app', 'template']) write(`${m}/src/main/res/drawable-nodpi/ic_launcher.png`, png);
+          write('app/src/main/res/drawable-nodpi/ic_launcher.png', fs.readFileSync('public/assets/web2apk_icon.png'));
+          write('template/src/main/res/drawable-nodpi/ic_launcher.png', png);
           JS
           node gen.mjs
 
@@ -90,7 +91,34 @@ jobs:
         with:
           gradle-version: 8.11.1
 
-      - run: gradle :app:assembleDebug --stacktrace
+      - name: Restore cached debug keystore (fallback signing)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: web2apk-debug-keystore-v1
+
+      - name: Configure stable signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/web2apk-signing.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/web2apk-signing.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "Using permanent GitHub Secret keystore for Web2APK."
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 secrets not configured; falling back to cached debug.keystore. Add the 4 signing secrets for permanent non-expiring signing."
+          fi
+
+      - name: Build APK
+        env:
+          APP_VERSION_CODE: ${{ github.run_number }}
+        run: gradle :app:assembleDebug --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:

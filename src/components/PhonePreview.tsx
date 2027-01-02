@@ -48,6 +48,7 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
   onInspectConfig,
 }) => {
   const [simulateOffline, setSimulateOffline] = useState(false);
+  const [simulateSplash, setSimulateSplash] = useState(false);
 
   const displayUrl = url.trim() || 'https://example.com';
   const displayName = appName.trim() || 'تطبيقي';
@@ -111,7 +112,7 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
           {/* Status bar */}
           <div
             className={`flex h-8 shrink-0 items-center justify-between px-5 text-[11px] font-medium text-white tabular-nums ${
-              mode === 'webview' ? 'bg-[#121212]' : 'bg-[#0F766E]'
+              mode === 'webview' ? (simulateSplash ? 'bg-black' : 'bg-[#121212]') : 'bg-[#0F766E]'
             }`}
           >
             <span>09:41</span>
@@ -248,16 +249,37 @@ export const PhonePreview: React.FC<PhonePreviewProps> = ({
                     </div>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSimulateOffline((prev) => !prev)}
-                  className="whitespace-nowrap shrink-0 rounded-md border border-white/15 px-2 py-1 text-[10px] font-medium text-[#E2E8F0] hover:bg-white/10 cursor-pointer"
-                >
-                  {simulateOffline ? 'إعادة الاتصال' : 'محاكاة انقطاع'}
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSimulateSplash((prev) => !prev);
+                      setSimulateOffline(false);
+                    }}
+                    className="whitespace-nowrap shrink-0 rounded-md border border-white/15 px-2 py-1 text-[10px] font-medium text-[#E2E8F0] hover:bg-white/10 cursor-pointer"
+                  >
+                    {simulateSplash ? 'إخفاء الفتح' : 'شاشة الفتح'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSimulateOffline((prev) => !prev);
+                      setSimulateSplash(false);
+                    }}
+                    className="whitespace-nowrap shrink-0 rounded-md border border-white/15 px-2 py-1 text-[10px] font-medium text-[#E2E8F0] hover:bg-white/10 cursor-pointer"
+                  >
+                    {simulateOffline ? 'إعادة الاتصال' : 'انقطاع'}
+                  </button>
+                </div>
               </div>
 
-              {simulateOffline ? (
+              {simulateSplash ? (
+                <div className="flex flex-1 flex-col items-center justify-end bg-black px-6 pb-10 text-center">
+                  <span className="truncate text-base font-bold text-[#F1F5F9]">
+                    {displayName}
+                  </span>
+                </div>
+              ) : simulateOffline ? (
                 <div className="flex flex-1 flex-col items-center justify-center bg-[#121212] p-6 text-center">
                   <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-[#E2E8F0]">
                     <WifiOff className="h-6 w-6" />

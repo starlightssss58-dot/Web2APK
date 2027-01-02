@@ -49,7 +49,7 @@ export default function App() {
   const [enableZoom, setEnableZoom] = useState(false);
 
   const [customIconDataUrl, setCustomIconDataUrl] = useState<string>('');
-  const [useDefaultIcon, setUseDefaultIcon] = useState<boolean>(true);
+  const [useDefaultIcon, setUseDefaultIcon] = useState<boolean>(false);
   const [presetColor, setPresetColor] = useState('#0F766E');
   const [generatedIconUrl, setGeneratedIconUrl] = useState<string>('');
 

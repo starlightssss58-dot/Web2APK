@@ -166,15 +166,18 @@ export async function downloadAndroidProjectZip(options?: {
     }
   }
 
-  // Real binary borderless 512x512 PNG icon matching the attached artwork
+  // Exact attached 512x512 PNG icon for Web2APK itself (:app)
   const builderIconBytes = await fetchIconBytes(DEFAULT_APP_ICON_PATH).catch(() =>
     generatePngIconBytes('W', '#0F766E', 512)
   );
+  // Keep generated apps' template default icon separate from Web2APK's own icon
   const templateIconBytes = options?.templateIconDataUrl?.startsWith('data:')
     ? dataUrlToBytes(options.templateIconDataUrl)
-    : options?.templateIconDataUrl
-      ? await fetchIconBytes(options.templateIconDataUrl).catch(() => builderIconBytes)
-      : builderIconBytes;
+    : options?.templateIconDataUrl && options.templateIconDataUrl !== DEFAULT_APP_ICON_PATH
+      ? await fetchIconBytes(options.templateIconDataUrl).catch(() =>
+          generatePngIconBytes('W', '#0F766E', 512)
+        )
+      : await generatePngIconBytes('W', '#0F766E', 512);
 
   root.file('app/src/main/res/drawable-nodpi/ic_launcher.png', builderIconBytes);
   root.file('template/src/main/res/drawable-nodpi/ic_launcher.png', templateIconBytes);
